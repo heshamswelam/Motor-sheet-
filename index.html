@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a4b8c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Motor Sheet"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>Motor Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3f8,#0f1620);--card:light-dark(#fff,#17212d);--ink:light-dark(#111214,#eceef0);--mut:light-dark(#5d6168,#9a9fa7);--line:light-dark(#d2dce7,#2a3747);--acc:#2fa84f;--ex:light-dark(#0d7a3e,#3ecf7a);--eq:light-dark(#0b5fb0,#5aa8f0);--nr:light-dark(#a15c00,#f0b24a);--f:'Geist','IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
+.ltr{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#0a4b8c;color:#fff;padding:22px 0 24px;border-bottom:6px solid #2fa84f}
+header .top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:14px;align-items:center}
+.brand svg{flex:none;width:58px;height:58px}
+h1{font-size:clamp(30px,5.5vw,46px);line-height:1.05;margin:0;font-weight:700;direction:ltr;text-align:right}
+h1 b{color:#8fe3a2;font-weight:700}
+.sub{color:#cfe0f3;margin:6px 0 0;font-size:15px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tbtn{background:#2fa84f;border:0;color:#fff;border-radius:10px;padding:0 16px;min-height:44px;cursor:pointer;font-size:14px;font-weight:500}
+.tbtn:hover{background:#27924a}
+.src{font-size:13px;color:#a9c6e6;margin-top:12px}
+</style>
+
+<header><div class="wrap">
+ <div class="top">
+  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#2fa84f"><circle cx="32" cy="32" r="20"/><g id="t"><rect x="28" y="4" width="8" height="12" rx="2" transform="rotate(0 32 32)"/><rect x="28" y="4" width="8" height="12" rx="2" transform="rotate(45 32 32)"/><rect x="28" y="4" width="8" height="12" rx="2" transform="rotate(90 32 32)"/><rect x="28" y="4" width="8" height="12" rx="2" transform="rotate(135 32 32)"/><rect x="28" y="4" width="8" height="12" rx="2" transform="rotate(180 32 32)"/><rect x="28" y="4" width="8" height="12" rx="2" transform="rotate(225 32 32)"/><rect x="28" y="4" width="8" height="12" rx="2" transform="rotate(270 32 32)"/><rect x="28" y="4" width="8" height="12" rx="2" transform="rotate(315 32 32)"/></g></g><circle cx="32" cy="32" r="11" fill="#0a4b8c"/><circle cx="32" cy="32" r="5" fill="#8fe3a2"/></svg><div><h1>Motor <b>Sheet</b></h1><p class="sub">ابحث بالـ Gear Ratio أو Station No أو SIG أو Meurer أو Line مع اسم الشيت</p></div></div>
+  <div class="tools"><button class="tbtn" id="inst" hidden>تثبيت الأبلكيشن</button><button class="tbtn" id="ref">تحديث</button></div>
+ </div>
+ <div class="src" id="src"></div>
+</div></header>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:-1px;margin-top:18px;box-shadow:0 1px 0 var(--line)}
+.modes{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.mode{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer;font-size:15px;color:var(--mut)}
+.mode[aria-pressed=true]{background:#0a4b8c;color:#fff;border-color:#0a4b8c}
+.qrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.q{flex:1 1 260px;min-height:56px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:0 16px;font-size:20px;direction:ltr;text-align:left}
+.q:focus{border-color:var(--acc);outline:none}
+select.q{font-size:17px;flex:1 1 160px;direction:rtl;text-align:right}
+.hint{font-size:13px;color:var(--mut);margin-top:8px}
+.opts{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-size:15px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.opts input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.opts input[type=range]{width:160px;accent-color:var(--acc)}
+.tol b{color:var(--acc)}
+</style>
+<main class="wrap">
+<section class="panel" aria-label="البحث">
+ <div class="modes" role="group" aria-label="نوع البحث" id="modes"></div>
+ <div class="qrow" id="qrow">
+  <input class="q" id="q" autocomplete="off" inputmode="text" placeholder="1300/67">
+  <select class="q" id="sh" hidden aria-label="الشيت"></select>
+  <select class="q" id="ln" hidden aria-label="الخط"></select>
+ </div>
+ <div class="hint" id="hint"></div>
+ <div class="opts">
+  <label class="tol">نسبة السماح: <b class="ltr" id="tolv">±2%</b><input type="range" id="tol" min="0.5" max="10" step="0.5" value="2"></label>
+  <label><input type="checkbox" id="fkw"> نفس القدرة (kW)</label>
+  <label><input type="checkbox" id="fv"> نفس الجهد (V)</label>
+ </div>
+</section>
+
+<style>
+.pick{margin-top:22px}
+.pick h2,.tier h2{font-size:20px;margin:0 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pick h2 small,.tier h2 small{font-size:14px;color:var(--mut);font-weight:400}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:8px}
+.pi{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px}
+.pi[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.pi .n{font-weight:500}.pi .m{font-size:13px;color:var(--mut)}
+.scale{background:#0a3a6b;color:#f2f3f5;border-radius:16px;padding:18px 16px 10px;margin-top:22px}
+.read{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
+.read .big{font:700 clamp(36px,7vw,56px)/1 var(--f);color:#8fe3a2}
+.read .lab{font-size:13px;color:#a9c6e6}
+.read .v{font-size:20px;font-weight:500}
+#svg{width:100%;height:96px;display:block;margin-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#d6e4f3;padding-bottom:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--mut);margin-top:22px}
+</style>
+<section id="pick" class="pick" hidden></section>
+<section id="scale" class="scale" hidden>
+ <div class="read" id="read"></div>
+ <svg id="svg" role="img" aria-label="مقياس النسب"></svg>
+ <div class="leg"><span><i style="background:#3ecf7a"></i>مطابق</span><span><i style="background:#5aa8f0"></i>بنفس النسبة</span><span><i style="background:#f0b24a"></i>في حدود السماح</span><span><i style="background:#555a61"></i>باقي المواتير</span></div>
+</section>
+
+<style>
+.tier{margin-top:26px}
+.tier h2 .dot{width:12px;height:12px;border-radius:3px;display:inline-block;align-self:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:4px solid var(--c)}
+.card.self{outline:2px solid var(--acc);outline-offset:-1px}
+.ch{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.mn{font-size:13px;color:var(--mut)}.mv{font-size:20px;font-weight:700;overflow-wrap:anywhere}
+.gr{text-align:end}.gr .g{font-size:22px;font-weight:700;color:var(--c)}.gr .r{font-size:13px;color:var(--mut)}
+.tag{display:inline-block;background:#0a4b8c;color:#fff;border-radius:6px;font-size:12px;padding:1px 8px;margin-top:4px}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 10px}
+.specs div{background:var(--bg);border-radius:8px;padding:6px 8px}
+.specs span{display:block;font-size:12px;color:var(--mut)}.specs b{font-size:15px;font-weight:500;overflow-wrap:anywhere}
+@media(max-width:420px){.specs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sig{font-size:13px;color:var(--mut);overflow-wrap:anywhere;margin-bottom:8px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:500}
+.uses{list-style:none;margin:0;padding:0;font-size:14px}
+.uses li{padding:6px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 10px}
+.uses .pl{background:var(--bg);border-radius:6px;padding:0 8px;font-size:12px}
+.cnt{font-size:13px;color:var(--mut)}
+footer{color:var(--mut);font-size:13px;padding:30px 0 40px}
+</style>
+<section id="res"></section>
+<div id="msg"></div>
+<footer>الداتا بتتحدّث تلقائيًا كل ما الأبلكيشن يتفتح وفيه نت، وبيشتغل أوفلاين بآخر داتا اتحمّلت.</footer>
+</main>
+<script>
+const EMBED=[{"s":"Buffer","r":[["Station","Meurer No.","SIG No.","Volt / kW","Gear Ratio @ 50 Hz","Control Method","Station No.","Stock","Repaired Stock","Line"],["Drive Motor/Lanes",3603019,"829210549-920010841-829285805","220V/DELTA/0.25KW","1300/67","Drive","V00993-123",3,4,209],["Infeed Conveyor/Feeding conveyor",3610113,829246895,"220V/DELTA/0.37KW","1380/84","Drive","V00993-359","",3,""],["Slide infeed/Index","A00993-124-042-3/3603919","829244495 rebuilding by 980010364-980010199-980010813 -829251788","220V/STAR/0.12KW","1300/92","Drive","V00993-330",2,6,""],["Slide outfeed/Index","A00993-124-042-3/3603919",829244495,"220V/STAR/0.12KW","1300/92","Drive","V00993-333",2,6,""],["Station","Meurer No.","SIG No.","Volt / kW","Gear Ratio @ 50 Hz","Control Method","Station No.","Stock","Repaired Stock","Line"],["motor lane",3610364,"829284710-829285934","220 V-0.37","1380/135","DOL- Delta","V00993-305",1,"",124],["infeed conveyor",3610113,"829246895-829285806","220 V-0.37","1380/84","inverter-Delta","V00993-359",0,"1*3",""],["infeed slide","A00993-124-042-3",829244495,"220 V-0.12","1380/98","inverter-Star","V00993-331",2,6,""],["outfeed conveyor",3610150,829285797,"220 V-0.55","1380/56","inverter-Delta","",1,"",""],["outfeed slide","A00993-124-042-3",829244495,"220 V-0.12","1380/98","inverter-Star","V00993-333",2,6,""],["Station","Meurer No.","SIG No.","Volt / kW","Gear Ratio @ 50 Hz","Control Method","Station No.","Stock","Repaired Stock","Line"],["motor lane",3610503,829285934,"380 V-0.37","1380/135","drive","V00993-305",1,"",1224],["infeed conveyor",3610496,980010365,"380 V-0.37","1380/84","drive","V00993-418",2,1,""],["infeed slide","A00993-452-001-3",829247857,"380 V-0.12","1300/92","drive","V00993-453",1,"",""],["outfeed conveyor",3610496,980010365,"380 V-0.37","1380/84","drive","V00993-418",2,1,""],["outfeed slide","A00993-452-001-3",829247857,"220 V-0.12","1300/92","drive","V00993-455",1,"",""]]},{"s":"tray","r":[["Station","Meurer No.","SIG No.","Volt / kW","Gear Ratio @ 50 Hz","Control Method","Station No.","Stock","Repaired Stock","Line"],["Drive/Feeding conveyor",3610117,"829246922-829249818","220V/DELTA/0.55KW","1360/47","Drive","V06602-107",0,2,209],["Drive/Infeed Conveyor",3610117,829246922,"220V/DELTA/0.55KW","1360/47","Drive","V07111-003",0,"",""],["Drive/Divider",3603735,"829240166-829248221-980010984","220V/DELTA/0.25KW","1300/159","Drive","V06762-011",1,1,""],["Product divider/Conveyor Belt Left","A00869-479-001-4","829284644/829246406/829248547","220V/DELTA/0.37KW","1380/168","Drive","V06762-225",2,3,""],["Product divider/Conveyor Belt Right","A00869-479-001-4","829284644/829246406/829248547","220V/DELTA/0.37KW","1380/168","Drive","V06762-225",2,3,""],["Blank withdraw/Tray Feeding/Tray extractor",3603467,829241761,"220V/DELTA/0.25KW","1300/29","Drive","V00840-773",0,"",""],["Transport Conveyor/Outfeed Conveyor",3603385,"829211032-829248239","380V/STAR/0.25KW","1300/33","DOL","V07000-054",0,2,""],["Station","Meurer No.","SIG No.","Volt / kW","Gear Ratio @ 50 Hz","Control Method","Station No.","Stock","Repaired Stock","Line"],["feeding conveyor",3610246,"829285367-829250448-980011002","220 V-0.55","1360/83","inverter-Delta","V06981-033","1 conversion kit",3,124],["infeed conveyor",3610231,"829285368-8292512801-980010936","220 V-0.55","1360/133","inverter-Delta","V06981-004","1 conversion kit","",""],["divider",3603165,870192200,"220 V-0.25","1300/159","inverter-Delta","V00896-821",2,"",""],["divider",3603165,870192200,"220 V-0.25","1300/159","inverter-Delta","V00896-821",2,"",""],["roller magazine",3610119,"829246924-829250393-","220 V-0.37","1380/87","inverter-Delta","V00896-085",0,"",""],["transport belt of tray",3610113,"829246895-829285806","220 V-0.37","1380/84","inverter-Delta","V00896-150",0,"1*3",""],["clamping conveyor","A06981-001-020-3","829284761-980011149 /50/51-980010998","220 V-0.37","1380/84","inverter-Delta","V06981-003",3,"",""],["advanced conveyor","A06981-001-020-3","829284761-980011149 /50/51-980010998","220 V-0.37","1380/84","inverter-Delta","V06981-105",3,"",""],["rejection conveyor",3603737,"829247703-829251150","220 V-0.25","1300/128","inverter-Delta","V06971-131",1,"",""],["discharge conveyor",3603520,829247702,"220 V-0.25","1300/66","inverter-Delta","V06971-131",1,1,""],["Station","Meurer No.","SIG No.","Volt / kW","Gear Ratio @ 50 Hz","Control Method","Station No.","Stock","Repaired Stock","Line"],["feeding conveyor","A00898-011-013-3",829248198,"380v -0.25 kw","1300/53","drive","V00898-011","","",1224],["infeed conveyor",3610488,"829285797-890011158-980011154","380v-0.25kw","1300/53","drive","V00898-097",1,"",""],["divider",3603165,"870192200-870192202-980010960","380v -0.25kw","1300/159","drive","V07215-008",1,3,""],["cross transfer",3610496,829285806,"220v delta -0.37kw","1380/84","drive","V00898-018","",1,""],["transport belt of tray",3610496,829285806,"380v-0.37","1380/106","drive","V00898-119","",1,""],["clamping conveyor","A07226-004-003-3",829285808,"380v -0.25kw","1300/53","drive","V00898-012","","",""],["advanced conveyor","A07216-010-007-3",829284761,"380v -0.25kw","1300/53","drive","V00898-013","","",""],["transport chain",3610613,829248223,"380v -0.25kw","1300/32","drive","V00897-813",0,1,""],["swing divider motor",3610487,"829285073-870192202","380v-0.25kw","1300/159","drive","V07215-008",1,3,""],["chain stopper","A00898-066-008-4",829248225,"380v-0.25kw","1300/53","drive","V00898-066","","",""],["blank withdraw","A00898-065-008-3",829248224,"380v-0.25kw","1300/91","drive","V00898-065",1,1,""],["chain infeed",3610556,829248166,"380v-0.25kw","1300/185","drive","V00898-003","","",""],["cross conveyor","A06971-137-008-4",829285928,"380v- 0.37kw","2650/259","drive","V06971-181",1,"",""],["discharge conveyor","A06971-137-008-4",829285860,"380v-0.25kw","1300/67","drive","V06971-181","","",""]]},{"s":"shrink","r":[["Station","Meurer No.","SIG No.","Volt / kW","Gear Ratio @ 50 Hz","Control Method","Station No.","Stock","Repaired Stock","Line"],["Film Unwind Above",3603713,829241588,"380V/STAR/0.25KW","1300/91","DOL","V00832-256",3,"",209],["Film Unwind Below",3603220,829210471,"380V/STAR/0.25KW","1300/67","DOL","V00832-257",2,1,""],["Transport conveyor/Feeding conveyor",3603385,829211032,"380V/STAR/0.25KW","1300/33","DOL","V07000-051",1,4,""],["Edge shrink/Tunnel/Transport conveyor","A00372-019-001-3",829211032,"220V/DELTA/0.25KW","1300/33","Drive","V00832-361",0,4,""],["Transport conveyor/Infeed conveyor",3610068,"829246406-829284644","220V/DELTA/0.37KW","1380/168","Drive","V00832-242",2,3,""],["Discharge conveyor/Outfeed conveyor",3610068,"829246406-829284644","220V/DELTA/0.37KW","1380/168","Drive","V00832-244",2,3,""],["Station","Meurer No.","SIG No.","Volt / kW","Gear Ratio @ 50 Hz","Control Method","Station No.","Stock","Repaired Stock","Line"],["feeding conveyor الازرق",3610370,829285370,"380 V-0.55","1360/56","DOL-Star","A05652-359","","",124],["feeding conveyor الابيض",3603385,829211032,"380 V-0.25","1300/33","DOL-Star","V07000-088",1,4,""],["transport conveyor before sealing",3610068,"829246406-829284644","220 V-0.37","1380/168","inverter-Delta","V00832-242",2,3,""],["transport conveyor after sealing",3610068,"829246406-829284644","220 V-0.37","1380/168","inverter-Delta","V00832-244",2,3,""],["film drive above",3603713,829241588,"380 V-0.25","1300/91","DOL-Star","V00832-256",3,"",""],["film drive below",3603220,829210471,"380 V-0.25","1300/67","DOL-Star","V00832-257",2,1,""],["Edge shrink",3603385,"829211032-829248239","220 V-0.25","1300/33","inverter-Delta","V00832-361",1,4,""],["Station","Meurer No.","SIG No.","Volt / kW","Gear Ratio @ 50 Hz","Control Method","Station No.","Stock","Repaired Stock","Line"],["transport conveyor before sealing","A00372-019-001-3",829285365,"380v-0.25","1300/57","drive","V00832-242","","",1224],["transport conveyor after sealing",3610556,829248166,"380v-0.25","1300/108","drive","A07286-022","","",""],["film drive above","A07323-020-001-4",829248202,"380v-120 w","1300/127","drive","A07323-020",1,"",""],["film drive below","A07323-020-001-4",829248202,"380v-120 w","1300/127","drive","A07323-020",1,"",""],["Edge shrink","A07323-022-001-4",829248167,"380v -0.25","1300/33","drive","V00832-361","","",""]]},{"s":"Ft","r":[["Conveyor No.","Meurer No.","SIG No.","Volt / kW","Gear Ratio @ 50 Hz","Control Method","Station No.","Stock","Repaired Stock","Line"],["Conveyor",3610150,"829285797 / 829247327","220V/DELTA/0.55KW","1360/56","Drive","V00979-060",1,4,209],["Filler/Outfeed conveyor",3610150,829247327,"220V/DELTA/0.55KW","1360/56","Drive","V00979-060",1,4,""],["Buffer/Outfeed conveyor/Removal",3610150,829247327,"220V/DELTA/0.55KW","1360/56","Drive","V00979-060",1,4,""],["CAP",3610272,"829247796-980011089","220V/DELTA/0.75KW","1435/62","Drive","V00979-061",2,"",""],["Conveyor No.","Meurer No.","SIG No.","Volt / kW","Gear Ratio @ 50 Hz","Control Method","Station No.","Stock","Repaired Stock","Line"],[2,3610150,"829285797-980011158","220 V-0.55","1360/56","inverter-Delta","V00979-060","repaired/ 1 conversion kit","",124],[15,3610150,829285797,"220 V-0.55","1360/56","inverter-Delta","V00979-060",1,4,""],[5,3610150,829285797,"220 V-0.55","1360/56","inverter-Delta","V00979-060",1,4,""],[6,3610150,829285797,"220 V-0.55","1360/56","inverter-Delta","V00979-060",1,4,""],["motor of straw",3610150,829285797,"220 V-0.55","1360/56","inverter-Delta","V00979-060",1,4,""],[10,3610150,829285797,"220 V-0.55","1360/56","inverter-Delta","V00979-060",1,4,""],[14,3610150,829247327,"220 V-0.55","1360/56","inverter-Delta","V00979-060",1,4,""],["Conveyor No.","Meurer No.","SIG No.","Volt / kW","Gear Ratio @ 50 Hz","Control Method","Station No.","Stock","Repaired Stock","Line"],[2,3610488,"829285797 / 829247327","220 V-0.55","1360/56","drive","A05652-350",1,4,1224],[15,3610488,"829285797 / 829247327","220 V-0.55","1360/56","drive","A05652-350",1,4,""],[5,3610488,"829285797 / 829247327","220 V-0.55","1360/56","drive","A05652-350",1,4,""],[6,3610488,"829285797 / 829247327","220 V-0.55","1360/56","drive","A05652-350",1,4,""],["motor of straw",3610488,"829285797 / 829247327","220 V-0.55","1360/56","drive","A05652-350",1,4,""],[10,3610488,"829285797 / 829247327","220 V-0.55","1360/56","drive","A05652-350",1,4,""],[14,3610488,"829285797 / 829247327","220 V-0.55","1360/56","drive","A05652-350",1,4,""]]}];
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const alnum=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const fmt=(x,d=2)=>Number.isFinite(x)?(+x.toFixed(d)).toString():'—';
+const COLORS={ex:'var(--ex)',eq:'var(--eq)',nr:'var(--nr)'};
+const SC={ex:'#3ecf7a',eq:'#5aa8f0',nr:'#f0b24a'};
+const EQ_TOL=0.5;
+const KEY='motorFinderData_v1';
+
+function parseGear(s){const m=String(s??'').match(/(\d+(?:\.\d+)?)\s*[\/:]\s*(\d+(?:\.\d+)?)/);if(!m)return null;const a=+m[1],b=+m[2];if(!a||!b)return null;return{nin:a,nout:b,ratio:a/b,txt:a+'/'+b}}
+function parseKw(s){s=String(s??'').toLowerCase();let m=s.match(/(\d+(?:\.\d+)?)\s*kw/);if(m)return +m[1];m=s.match(/(\d+(?:\.\d+)?)\s*w\b/);if(m)return +m[1]/1000;m=s.match(/-\s*(\d*\.\d+|\d+)\s*$/);if(m)return +m[1];return null}
+function parseV(s){const m=String(s??'').match(/(\d{3})\s*v/i);return m?+m[1]:null}
+
+function normalize(raw){
+ const motors=[];
+ for(const sh of raw){
+  let H=null,block=[];
+  const flush=()=>{const ln=block.map(r=>r.line).find(x=>x!=='');block.forEach(r=>r.line=ln??'');block=[]};
+  for(const row of sh.r){
+   const low=row.map(v=>String(v).toLowerCase().trim());
+   if(low.some(v=>v.startsWith('meurer'))){flush();
+    const f=k=>low.findIndex(v=>k(v));
+    H={name:0,meurer:f(v=>v.startsWith('meurer')),sig:f(v=>v.startsWith('sig')),vk:f(v=>v.startsWith('volt')),gear:f(v=>v.startsWith('gear')),ctl:f(v=>v.startsWith('control')),sno:f(v=>v.startsWith('station no')),stock:f(v=>v==='stock'),rep:f(v=>v.startsWith('repaired')),line:f(v=>v==='line'),nameHdr:String(row[0]).trim()};
+    continue}
+   if(!H)continue;
+   const g=i=>i>=0&&row[i]!==undefined?String(row[i]).trim():'';
+   let name=g(0);if(/^\d+$/.test(name)&&/conveyor/i.test(H.nameHdr))name='Conveyor '+name;
+   const gear=parseGear(g(H.gear));
+   const m={sheet:sh.s.trim(),name,meurer:g(H.meurer),sig:g(H.sig),vk:g(H.vk),gearTxt:g(H.gear),gear,ctl:g(H.ctl),sno:g(H.sno),stock:g(H.stock),rep:g(H.rep),line:g(H.line),kw:parseKw(g(H.vk)),v:parseV(g(H.vk))};
+   if(!m.meurer&&!m.gearTxt&&!m.sno)continue;
+   motors.push(m);block.push(m)}
+  flush()}
+ motors.forEach((m,i)=>m.id=i);
+ return motors}
+
+let RAW=EMBED,SRC='الشيت الأصلي: MOTOR_SHEET_new.xlsx',DB=null;
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.json){RAW=JSON.parse(c.json);SRC=c.src}}catch(e){}
+let M=[],GROUPS=[];
+function build(){
+ M=normalize(RAW);
+ const map=new Map();
+ for(const m of M){const k=alnum(m.meurer)+'|'+(m.gear?m.gear.txt:alnum(m.gearTxt));let g=map.get(k);if(!g){g={key:k,rows:[],gear:m.gear,meurer:m.meurer};map.set(k,g)}g.rows.push(m);m.g=g}
+ GROUPS=[...map.values()];
+ const lines=new Set(M.map(m=>m.line).filter(Boolean)),sheets=[...new Set(M.map(m=>m.sheet))];
+ $('src').textContent=SRC+' · '+M.length+' سطر · '+GROUPS.length+' موتور مختلف · '+sheets.length+' شيت';
+ $('sh').innerHTML=sheets.map(s=>`<option>${esc(s)}</option>`).join('');
+ fillLines()}
+function fillLines(){const s=$('sh').value;const ls=[...new Set(M.filter(m=>m.sheet===s).map(m=>m.line).filter(Boolean))];$('ln').innerHTML=ls.map(l=>`<option>${esc(l)}</option>`).join('')}
+
+const MODES=[['gear','Gear Ratio','1300/67  أو  19.4  أو  1:19.4','اكتب النسبة بالشكل اللي في الشيت (لفات الموتور/لفات الخرج) أو قيمتها كرقم.'],['sno','Station No','V00993-123','ممكن تكتب جزء من الرقم بس.'],['sig','SIG No','829246895','لو الخانة فيها أكتر من رقم، هيلاقي أي واحد منهم.'],['meurer','Meurer No','3610150','رقم Meurer أو الـ A-number.'],['line','Line + الشيت','','اختار الشيت والخط، وبعدين دوس على أي موتور تشوف المكافئ ليه.']];
+let mode='gear',sel=null,userAct=false;
+$('modes').innerHTML=MODES.map(([k,l])=>`<button class="mode" data-k="${k}" aria-pressed="${k===mode}">${l}</button>`).join('');
+
+function setMode(k){mode=k;sel=null;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));const md=MODES.find(x=>x[0]===k);
+ $('q').hidden=k==='line';$('sh').hidden=$('ln').hidden=k!=='line';$('q').placeholder=md[2];$('hint').textContent=md[3];$('q').inputMode=k==='gear'?'decimal':'text';
+ if(k!=='line'){$('q').value='';if(userAct)$('q').focus()}save();run()}
+
+function queryRatio(q){q=q.trim();if(!q)return null;
+ let m=q.match(/^1\s*:\s*(\d*\.?\d+)$/);if(m)return{ratio:+m[1]};
+ m=q.match(/^(\d*\.?\d+)\s*:\s*1$/);if(m)return{ratio:+m[1]};
+ const g=parseGear(q);if(g)return{ratio:g.ratio,gear:g};
+ m=q.match(/^\d*\.?\d+$/);if(m){let r=+q;if(!r)return null;if(r<1)r=1/r;return{ratio:r}}
+ return null}
+
+function tiersFor(qr,ref){
+ const tol=+$('tol').value,out={ex:[],eq:[],nr:[]};
+ for(const g of GROUPS){if(!g.gear)continue;
+  const kw=g.rows[0].kw,v=g.rows[0].v;
+  if(ref&&$('fkw').checked&&ref.kw!=null&&kw!==ref.kw)continue;
+  if(ref&&$('fv').checked&&ref.v!=null&&v!==ref.v)continue;
+  const d=Math.abs(g.gear.ratio-qr.ratio)/qr.ratio*100;g.d=d;
+  if(qr.gear&&g.gear.nin===qr.gear.nin&&g.gear.nout===qr.gear.nout)out.ex.push(g);
+  else if(d<=EQ_TOL)out.eq.push(g);else if(d<=tol)out.nr.push(g)}
+ for(const k in out)out[k].sort((a,b)=>a.d-b.d);
+ return out}
+
+function card(g,t,selfG){
+ const r=g.rows[0],uniq=a=>[...new Set(a.filter(Boolean))];
+ const sigs=uniq(g.rows.map(x=>x.sig)),st=uniq(g.rows.map(x=>x.stock)),rp=uniq(g.rows.map(x=>x.rep)),vks=uniq(g.rows.map(x=>x.vk)),ctl=uniq(g.rows.map(x=>x.ctl));
+ const diff=t==='ex'?'':`<div class="r ltr">${g.d<0.005?'0':(g.gear.ratio>0&&g.d!=null?'Δ '+fmt(g.d,2)+'%':'')}</div>`;
+ return `<article class="card${g===selfG?' self':''}" style="--c:${COLORS[t]}">
+ <div class="ch"><div><div class="mn">Meurer No</div><div class="mv ltr">${esc(g.meurer||'—')}</div>${g===selfG?'<span class="tag">الموتور اللي اخترته</span>':''}</div>
+ <div class="gr"><div class="g ltr">${esc(r.gearTxt)}</div><div class="r">نسبة <span class="ltr">${fmt(g.gear?.ratio)}</span></div>${diff}</div></div>
+ <div class="specs"><div><span>القدرة</span><b class="ltr">${r.kw!=null?fmt(r.kw,3)+' kW':'—'}</b></div><div><span>الجهد</span><b class="ltr">${esc(uniq(g.rows.map(x=>x.v&&x.v+'V')).join(' / ')||'—')}</b></div><div><span>Stock</span><b class="ltr">${esc(st.join(' / ')||'—')}</b></div><div><span>Repaired</span><b class="ltr">${esc(rp.join(' / ')||'—')}</b></div></div>
+ <div class="sig">SIG: <span class="ltr">${esc(sigs.join('  |  ')||'—')}</span><br>${esc(vks.join(' · '))}${ctl.length?' · '+esc(ctl.join(' / ')):''}</div>
+ <details${g.rows.length<=2?' open':''}><summary>مستخدم في ${g.rows.length===1?'مكان واحد':g.rows.length===2?'مكانين':g.rows.length+' '+(g.rows.length>10?'مكان':'أماكن')}</summary><ul class="uses">${g.rows.map(x=>`<li><span class="pl">${esc(x.sheet)}</span><span class="pl ltr">Line ${esc(x.line||'—')}</span><span>${esc(x.name)}</span><span class="ltr cnt">${esc(x.sno)}</span></li>`).join('')}</ul></details>
+ </article>`}
+
+function drawScale(qr,T){
+ const svg=$('svg'),W=svg.clientWidth||600,H=96,P=18;
+ const rs=GROUPS.filter(g=>g.gear).map(g=>g.gear.ratio);let lo=Math.min(...rs,qr.ratio),hi=Math.max(...rs,qr.ratio);const pad=(hi-lo)*.04||1;lo-=pad;hi+=pad;
+ const X=r=>P+(W-2*P)*(1-(r-lo)/(hi-lo));
+ const tier=new Map();for(const k of['nr','eq','ex'])T[k].forEach(g=>tier.set(g,k));
+ const tol=+$('tol').value;let s='';
+ const x1=X(qr.ratio*(1+tol/100)),x2=X(qr.ratio*(1-tol/100));
+ s+=`<rect x="${Math.min(x1,x2)}" y="14" width="${Math.max(2,Math.abs(x2-x1))}" height="44" fill="#8fe3a2" opacity=".18"/>`;
+ s+=`<line x1="${P}" x2="${W-P}" y1="58" y2="58" stroke="#3d6a99"/>`;
+ const step=hi-lo>40?10:5;for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="58" y2="64" stroke="#7fa3c8"/><text x="${X(v)}" y="80" fill="#a9c6e6" font-size="12" text-anchor="middle">${v}</text>`;
+ for(const g of GROUPS.filter(g=>g.gear&&!tier.has(g)))s+=`<line x1="${X(g.gear.ratio)}" x2="${X(g.gear.ratio)}" y1="34" y2="58" stroke="#4f7397" stroke-width="2"/>`;
+ for(const[g,k]of tier)s+=`<line x1="${X(g.gear.ratio)}" x2="${X(g.gear.ratio)}" y1="22" y2="58" stroke="${SC[k]}" stroke-width="3"/>`;
+ const qx=X(qr.ratio);s+=`<path d="M${qx-7},6 L${qx+7},6 L${qx},16 Z" fill="#ffffff"/><line x1="${qx}" x2="${qx}" y1="14" y2="58" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s}
+let lastScale=null;const ro=new ResizeObserver(()=>{if(lastScale)drawScale(...lastScale)});ro.observe($('svg'));
+
+function showEquivalents(qr,ref,selfG){
+ const T=tiersFor(qr,ref);
+ const n=T.ex.length+T.eq.length+T.nr.length;
+ $('scale').hidden=false;
+ $('read').innerHTML=`<div><div class="lab">النسبة</div><div class="big ltr">${fmt(qr.ratio)}</div></div>${qr.gear?`<div><div class="lab">Gear</div><div class="v ltr">${esc(qr.gear.txt)}</div><div class="lab">خرج <span class="ltr">${fmt(qr.gear.nout,1)}</span> لفة/د</div></div>`:''}<div><div class="lab">مكافئ</div><div class="v">${n} موتور</div></div><div><div class="lab">السماح</div><div class="v ltr">±${$('tol').value}%</div></div>`;
+ lastScale=[qr,T];drawScale(qr,T);
+ const sec=(k,title,sub)=>T[k].length?`<section class="tier"><h2><span class="dot" style="background:${COLORS[k]}"></span>${title} <small>${T[k].length} · ${sub}</small></h2><div class="cards">${T[k].map(g=>card(g,k,selfG)).join('')}</div></section>`:'';
+ $('res').innerHTML=sec('ex','مطابق بالظبط','نفس الـ Gear Ratio')+sec('eq','معادل بنفس النسبة','فرق أقل من '+EQ_TOL+'%')+sec('nr','قريب في حدود السماح','فرق لحد ±'+$('tol').value+'%')||'';
+ $('msg').innerHTML=n?'':`<div class="empty">مفيش مواتير في حدود ±${esc($('tol').value)}%. جرّب تكبّر نسبة السماح${($('fkw').checked||$('fv').checked)?' أو تشيل فلتر القدرة/الجهد':''}.</div>`}
+
+function clearOut(msg){$('scale').hidden=true;lastScale=null;$('res').innerHTML='';$('msg').innerHTML=msg?`<div class="empty">${msg}</div>`:''}
+
+function showPick(list,title){
+ const p=$('pick');p.hidden=false;
+ if(!sel||!list.includes(sel))sel=list[0];
+ p.innerHTML=`<h2>${title} <small>${list.length} نتيجة · دوس على موتور تشوف المكافئ ليه</small></h2><div class="plist">${list.map(m=>`<button class="pi" data-id="${m.id}" aria-pressed="${m===sel}"><div class="n">${esc(m.name)}</div><div class="m"><span class="ltr">${esc(m.gearTxt)}</span> · <span class="ltr">${esc(m.meurer)}</span> · ${esc(m.sheet)} · <span class="ltr">Line ${esc(m.line||'—')}</span></div><div class="m ltr">${esc(m.sno)}</div></button>`).join('')}</div>`;
+ if(sel.gear)showEquivalents({ratio:sel.gear.ratio,gear:sel.gear},sel,sel.g);else clearOut('الموتور ده مالوش Gear Ratio في الشيت.')}
+
+function run(){
+ $('pick').hidden=true;
+ if(mode==='line'){const list=M.filter(m=>m.sheet===$('sh').value&&m.line===$('ln').value);if(!list.length)return clearOut('مفيش مواتير في الاختيار ده.');return showPick(list,`${esc($('sh').value)} · <span class="ltr">Line ${esc($('ln').value)}</span>`)}
+ const q=$('q').value.trim();
+ if(!q)return clearOut('اكتب قيمة للبحث، مثلًا <span class="ltr">1300/67</span>');
+ if(mode==='gear'){const qr=queryRatio(q);if(!qr)return clearOut('الصيغة مش مفهومة. اكتب مثلًا <span class="ltr">1300/67</span> أو <span class="ltr">19.4</span>');return showEquivalents(qr,null,null)}
+ const a=alnum(q);if(a.length<3)return clearOut('اكتب 3 أحرف أو أرقام على الأقل.');
+ const list=M.filter(m=>alnum(m[mode]).includes(a));
+ if(!list.length)return clearOut('مفيش نتيجة للبحث ده.');
+ showPick(list,'نتايج البحث')}
+
+function save(){try{localStorage.setItem('motorFinderUI',JSON.stringify({mode,tol:$('tol').value,fkw:$('fkw').checked,fv:$('fv').checked}))}catch(e){}}
+
+let t;$('q').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{sel=null;run()},150)});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b){userAct=true;setMode(b.dataset.k)}});
+$('pick').addEventListener('click',e=>{const b=e.target.closest('.pi');if(!b)return;sel=M[+b.dataset.id];run();$('scale').scrollIntoView({behavior:'smooth',block:'start'})});
+$('tol').addEventListener('input',()=>{$('tolv').textContent='±'+$('tol').value+'%';save();run()});
+for(const id of['fkw','fv'])$(id).addEventListener('change',()=>{save();run()});
+$('sh').addEventListener('change',()=>{fillLines();sel=null;run()});$('ln').addEventListener('change',()=>{sel=null;run()});
+
+/* ---- Excel import (no library, works offline) ---- */
+async function unzip(buf){
+ const dv=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder();let e=u8.length-22;
+ while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('zip');
+ let p=dv.getUint32(e+16,true);const n=dv.getUint16(e+10,true),files={};
+ for(let i=0;i<n;i++){const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  const name=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),data=u8.subarray(ds,ds+cs);
+  files[name]=async()=>meth===0?td.decode(data):await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+ return files}
+async function readXlsx(buf){
+ const z=await unzip(buf),X=s=>new DOMParser().parseFromString(s,'application/xml');
+ const wb=X(await z['xl/workbook.xml']()),rels=X(await z['xl/_rels/workbook.xml.rels']());
+ const rmap={};for(const r of rels.getElementsByTagName('Relationship'))rmap[r.getAttribute('Id')]=r.getAttribute('Target');
+ let ss=[];if(z['xl/sharedStrings.xml']){const d=X(await z['xl/sharedStrings.xml']());ss=[...d.getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join(''))}
+ const out=[];
+ for(const s of wb.getElementsByTagName('sheet')){
+  let tg=rmap[s.getAttribute('r:id')]||'';tg=tg.startsWith('/')?tg.slice(1):'xl/'+tg.replace(/^\.\//,'');if(!z[tg])continue;
+  const d=X(await z[tg]()),rows=[];
+  for(const r of d.getElementsByTagName('row')){const row=[];
+   for(const c of r.getElementsByTagName('c')){const ref=c.getAttribute('r')||'',col=[...ref.replace(/\d/g,'')].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1,t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];
+    let val='';if(t==='s')val=ss[+v?.textContent]??'';else if(t==='inlineStr')val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');else if(v){val=v.textContent;if(t!=='str'&&t!=='b'&&val!==''&&!isNaN(val)){const nv=+val;val=Number.isInteger(nv)?nv:+nv.toPrecision(12)}}
+    while(row.length<col)row.push('');row[col]=val}
+   if(row.some(v=>v!==''))rows.push(row)}
+  out.push({s:s.getAttribute('name'),r:rows})}
+ return out}
+const note=t=>{$('msg').innerHTML=`<div class="empty">${t}</div>`};
+async function load(){
+ try{const r=await fetch('data.xlsx?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);
+  const raw=await readXlsx(await r.arrayBuffer());if(!normalize(raw).length)throw Error('empty');
+  const lm=r.headers.get('last-modified');const json=JSON.stringify(raw);
+  SRC='آخر تحديث للداتا: '+(lm?new Date(lm).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):new Date().toLocaleDateString('ar-EG'));
+  try{localStorage.setItem(KEY,JSON.stringify({json,src:SRC}))}catch(_){}
+  RAW=raw;build();run()}
+ catch(e){$('src').textContent=SRC+' · (أوفلاين: بيعرض آخر داتا متحفظة)'}}
+$('ref').addEventListener('click',async()=>{$('ref').disabled=true;$('ref').textContent='جاري التحديث…';await load();$('ref').disabled=false;$('ref').textContent='تحديث'});
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});
+$('inst').addEventListener('click',async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('inst').hidden=true});
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+build();
+try{const u=JSON.parse(localStorage.getItem('motorFinderUI')||'{}');if(u.tol){$('tol').value=u.tol;$('tolv').textContent='±'+u.tol+'%'}$('fkw').checked=!!u.fkw;$('fv').checked=!!u.fv;if(u.mode)mode=u.mode}catch(e){}
+setMode(mode);
+if(mode==='gear'){$('q').value='1300/67';run()}
+load();
+}
+
+</script>
+</body>
+</html>
