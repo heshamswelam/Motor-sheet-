@@ -1,8 +1,2 @@
-// بيانات قاعدة البيانات (Firebase). سيبها فاضية لحد ما تعمل خطوات README.md
-window.FIREBASE = {
-  apiKey: "",
-  authDomain: "",
-  databaseURL: "",
-  projectId: "",
-  appId: ""
-};
+// لينك قاعدة البيانات المشتركة (Firebase Realtime Database). من غيره زرار «صرف» مش بيشتغل.
+window.FIREBASE = { databaseURL: "" };
