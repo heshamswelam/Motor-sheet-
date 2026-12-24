@@ -207,7 +207,7 @@ let mode='gear',sel=null,userAct=false;
 $('modes').innerHTML=MODES.map(([k,l])=>`<button class="mode" data-k="${k}" aria-pressed="${k===mode}">${l}</button>`).join('');
 
 function setMode(k){mode=k;sel=null;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));const md=MODES.find(x=>x[0]===k);
- $('q').hidden=k==='line';$('sh').hidden=$('ln').hidden=k!=='line';$('q').placeholder=md[2];$('hint').textContent=md[3];$('q').inputMode=k==='gear'?'decimal':'text';
+ $('q').hidden=k==='line';$('sh').hidden=$('ln').hidden=k!=='line';$('q').placeholder=md[2];$('hint').textContent=md[3];$('q').inputMode='text';
  if(k!=='line'){$('q').value='';if(userAct)$('q').focus()}save();run()}
 
 function queryRatio(q){q=q.trim();if(!q)return null;
