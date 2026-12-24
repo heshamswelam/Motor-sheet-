@@ -145,9 +145,9 @@ footer{color:var(--mut);font-size:13px;padding:30px 0 40px}
 <div class="hny" id="nyt">Happy New Year</div><div class="yr">2027</div>
 <div class="by">— <b>Eng Hisham</b></div>
 <button id="nyok">شكرًا</button></div></div>
-<script>{const K='ny2027_seen2',end=new Date(2027,0,16);let seen=false;try{seen=localStorage.getItem(K)==='1'}catch(e){}
-const d=document.getElementById('ny');if(!seen&&new Date()<end)d.hidden=false;
-const close=()=>{d.hidden=true;try{localStorage.setItem(K,'1')}catch(e){}};
+<script>{const end=new Date(2027,0,6);
+const d=document.getElementById('ny');if(new Date()<end)d.hidden=false;
+const close=()=>{d.hidden=true};
 document.getElementById('nyok').addEventListener('click',close);d.addEventListener('click',e=>{if(e.target===d)close()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!d.hidden)close()})}</script>
 
 <script>
